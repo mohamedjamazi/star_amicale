@@ -1,0 +1,7 @@
+ALTER TABLE registrations
+    MODIFY COLUMN status ENUM(
+        'CONFIRMED',
+        'CANCELLATION_REQUESTED',
+        'CANCELLATION_REJECTED',
+        'CANCELLED'
+    ) NOT NULL;
