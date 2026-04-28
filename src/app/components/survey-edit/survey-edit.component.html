@@ -1,0 +1,85 @@
+﻿<section class="edit-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9 col-xl-8">
+        <div class="edit-shell shadow-lg">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <span class="text-uppercase small fw-semibold text-primary">Modification</span>
+              <h1 class="h2 fw-bold mb-1">Formulaire du sondage #{{ surveyId }}</h1>
+              <p class="text-secondary mb-0">Mets à jour la question et les différentes options de vote.</p>
+            </div>
+            <a routerLink="/surveys" class="btn btn-outline-secondary">Retour à la liste</a>
+          </div>
+
+          @if (loading()) {
+            <div class="d-flex justify-content-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+            </div>
+          } @else {
+            @if (errorMessage()) {
+              <div class="alert alert-danger">{{ errorMessage() }}</div>
+            }
+
+            <form [formGroup]="form" (ngSubmit)="submit()" class="row g-4">
+              <div class="col-12">
+                <label class="form-label">Titre</label>
+                <input type="text" class="form-control form-control-lg" formControlName="title" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Question</label>
+                <textarea rows="4" class="form-control" formControlName="question"></textarea>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <label class="form-label mb-0">Options de réponse</label>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="addOption()">Ajouter un choix</button>
+                </div>
+
+                <div formArrayName="options" class="d-grid gap-3">
+                  @for (option of options.controls; track $index) {
+                    <div class="d-flex gap-2 align-items-center">
+                      <input type="text" class="form-control" [formControlName]="$index" [placeholder]="'Option ' + ($index + 1)" />
+                      <button type="button" class="btn btn-outline-danger" (click)="removeOption($index)" [disabled]="options.length <= 2">
+                        Supprimer
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Date de début</label>
+                <input type="date" class="form-control" formControlName="startDate" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Date de fin</label>
+                <input type="date" class="form-control" formControlName="endDate" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Statut</label>
+                <select class="form-select" formControlName="active">
+                  <option [ngValue]="true">Actif</option>
+                  <option [ngValue]="false">Inactif</option>
+                </select>
+              </div>
+
+              <div class="col-12 d-flex justify-content-end gap-3 pt-2">
+                <a routerLink="/surveys" class="btn btn-light">Annuler</a>
+                <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+                  {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

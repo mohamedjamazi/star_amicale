@@ -1,0 +1,197 @@
+﻿<section class="registrations-page">
+  <div class="registrations-hero">
+    <div>
+      <span class="eyebrow">Gestion des inscriptions</span>
+      <h1>Piloter toutes les réservations d'événements</h1>
+      <p>Consulte les adhérents inscrits, filtre les statuts et gère les validations depuis un espace plus clair et plus rapide à lire.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state-card">Chargement des inscriptions...</div>
+  } @else if (errorMessage()) {
+    <div class="state-card error">{{ errorMessage() }}</div>
+  } @else {
+    <div class="summary-row">
+      <article class="summary-card">
+        <span class="summary-label">À valider</span>
+        <strong>{{ pendingCount() }}</strong>
+        <span>inscriptions en attente</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Volume</span>
+        <strong>{{ registrations().length }}</strong>
+        <span>inscriptions totales</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Confirmées</span>
+        <strong>{{ confirmedCount() }}</strong>
+        <span>inscriptions confirmées</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Annulations</span>
+        <strong>{{ cancelledCount() }}</strong>
+        <span>annulations validées</span>
+      </article>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="material-icons search-icon" aria-hidden="true">search</span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher par événement, matricule ou email..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    @if (!filteredRegistrations().length) {
+      <div class="state-card">
+        <h2>Aucun résultat</h2>
+        <p>Aucune inscription ne correspond au filtre actuel.</p>
+      </div>
+    } @else {
+      <div class="event-groups">
+        @for (group of groupedRegistrations(); track group.eventId) {
+          <article class="event-group-card">
+            <button type="button" class="event-group-header" (click)="toggleEvent(group.eventId)">
+              <div class="event-group-main">
+                <span class="event-group-badge">Événement</span>
+                <h2>{{ group.eventName }}</h2>
+                <p>{{ formatDate(group.startDate) }} au {{ formatDate(group.endDate) }}</p>
+              </div>
+
+              <div class="event-group-stats">
+                <div class="event-stat">
+                  <span>Inscriptions</span>
+                  <strong>{{ group.registrations.length }}</strong>
+                </div>
+                <div class="event-stat">
+                  <span>Tarif</span>
+                  <strong>{{ group.price > 0 ? group.price + ' DT' : 'Gratuit' }}</strong>
+                </div>
+              </div>
+
+              <div class="event-group-side">
+                <div class="event-group-actions">
+                  <button
+                    type="button"
+                    class="export-btn"
+                    (click)="$event.stopPropagation(); exportExcel(group.eventId, group.eventName)"
+                  >
+                    {{ exportingEventId() === group.eventId ? 'Export...' : 'Exporter Excel' }}
+                  </button>
+                </div>
+                <span class="toggle-indicator">{{ isEventOpen(group.eventId) ? 'Masquer le tableau' : 'Voir le tableau' }}</span>
+              </div>
+            </button>
+
+            @if (isEventOpen(group.eventId)) {
+              <div class="group-members">
+                <div class="registrations-table-card">
+                  <div class="registrations-table-wrap">
+                    <table class="registrations-table">
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Membre</th>
+                          <th>Inscription</th>
+                          <th>Statut</th>
+                          <th>Paiement</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (registration of group.registrations; track registration.id) {
+                          <tr>
+                            <td class="cell-id">#{{ registration.id }}</td>
+                            <td>
+                              <div class="member-cell">
+                                <strong>{{ registration.userMatricule }}</strong>
+                                <span>{{ registration.userEmail }}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <div class="date-cell">
+                                <strong>{{ formatDateTime(registration.registeredAt) }}</strong>
+                                <span>{{ formatDate(registration.startDate) }} au {{ formatDate(registration.endDate) }}</span>
+                              </div>
+                            </td>
+                            <td>
+                              <span class="status-pill" [class.rejected]="registration.status === 'REJECTED'" [class.pending]="registration.status === 'PENDING'">
+                                {{ registration.status === 'CONFIRMED' ? 'Confirmée' : registration.status === 'PENDING' ? 'En attente' : 'Refusée' }}
+                              </span>
+                            </td>
+                            <td>
+                              <div class="payment-cell">
+                                <strong>{{ getPaymentLabel(registration) }}</strong>
+                              </div>
+                            </td>
+                            <td>
+                              <div class="table-actions">
+                                @if (registration.status === 'PENDING') {
+                                  <button
+                                    type="button"
+                                    class="approve-btn"
+                                    [disabled]="reviewingId() === registration.id"
+                                    (click)="approveRegistration(registration)"
+                                  >
+                                    {{ reviewingId() === registration.id ? 'Traitement...' : 'Accepter' }}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="reject-btn"
+                                    [disabled]="reviewingId() === registration.id"
+                                    (click)="rejectRegistration(registration)"
+                                  >
+                                    {{ reviewingId() === registration.id ? 'Traitement...' : 'Refuser' }}
+                                  </button>
+                                }
+                                <button
+                                  type="button"
+                                  class="delete-btn"
+                                  [disabled]="deletingId() === registration.id || reviewingId() === registration.id"
+                                  (click)="requestDelete(registration)"
+                                >
+                                  {{ deletingId() === registration.id ? 'Suppression...' : 'Supprimer' }}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  }
+</section>
+
+@if (deleteModalOpen() && registrationToDelete(); as currentRegistration) {
+  <div class="delete-modal-backdrop" (click)="cancelDelete()">
+    <div class="delete-modal-card" (click)="$event.stopPropagation()">
+      <span class="delete-modal-badge">Confirmation</span>
+      <h2>Supprimer cette inscription ?</h2>
+      <p>
+        Voulez-vous vraiment supprimer l'inscription de
+        <strong>{{ currentRegistration.userMatricule }}</strong>
+        pour l'événement
+        <strong>{{ currentRegistration.eventName }}</strong>
+        ?
+      </p>
+
+      <div class="delete-modal-actions">
+        <button type="button" class="cancel-modal-btn" (click)="cancelDelete()">Annuler</button>
+        <button type="button" class="confirm-delete-btn" (click)="deleteRegistration()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+}

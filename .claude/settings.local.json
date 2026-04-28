@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(tasklist)",
+      "Bash(taskkill //F //PID 28116)",
+      "Bash(curl -s http://localhost:8080/actuator/health)",
+      "Bash(curl -s http://localhost:8080/api/registrations/mine)",
+      "Bash(curl -s http://localhost:8080/api/registrations)",
+      "Bash(netstat -ano)",
+      "Bash(java -version)",
+      "Bash(where java *)",
+      "Bash(JAVA_HOME=\"C:/Program Files/Common Files/Oracle/Java/javapath/..\" cd /c/Users/moham/Documents/pfe/StarAmicale)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Common Files/Oracle/Java/javapath/..\" ./mvnw spring-boot:run -q)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-17\" cd /c/Users/moham/Documents/pfe/StarAmicale)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-17\" ./mvnw spring-boot:run)",
+      "Bash(curl -s http://localhost:8080/api/registrations/mine -H \"Authorization: Bearer test\")",
+      "Bash(curl -s -X POST http://localhost:8080/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"test@test.com\",\"password\":\"test\"}')",
+      "Bash(mysql -u root -e \"SELECT id, name, created_by_user_id FROM staramicale.events LIMIT 10;\")",
+      "Bash(mysql -u root --password=\"\" -e \"SELECT id, name, created_by_user_id FROM staramicale.events LIMIT 10;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"SELECT id, name, created_by_user_id FROM events LIMIT 10;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"SELECT r.id, r.user_id, u.email, r.event_id, e.name, e.created_by_user_id FROM registrations r JOIN users u ON r.user_id = u.id JOIN events e ON r.event_id = e.id ORDER BY r.id DESC LIMIT 10;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"SELECT email FROM users WHERE id = 12;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"SELECT id, email, role FROM users WHERE role = 'ADMIN' OR role = 'SUPER_ADMIN' LIMIT 5;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"UPDATE events SET created_by_user_id = 23 WHERE created_by_user_id IS NULL;\")",
+      "Bash(mysql -u root --password=\"\" star_amicale -e \"SELECT id, name, created_by_user_id FROM events;\")"
+    ]
+  }
+}

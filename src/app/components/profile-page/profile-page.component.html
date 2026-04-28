@@ -1,0 +1,48 @@
+﻿<section class="profile-page">
+  @if (loading()) {
+    <div class="profile-state">Chargement du profil...</div>
+  } @else {
+    <div class="profile-shell">
+      <div class="profile-intro">
+        <span class="profile-kicker">Gestion du profil</span>
+        <h1>Mettre a jour mes informations</h1>
+        <p>Tu peux modifier ici ton email et ton mot de passe tout en gardant ton matricule actuel.</p>
+      </div>
+
+      <div class="profile-card">
+        @if (errorMessage()) {
+          <div class="profile-error">{{ errorMessage() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="profile-form">
+          <label class="field">
+            <span>Matricule</span>
+            <input type="text" formControlName="matricule" readonly />
+          </label>
+
+          <label class="field">
+            <span>Email</span>
+            <input type="email" formControlName="email" placeholder="nom@star.com" />
+          </label>
+
+          <label class="field">
+            <span>Mot de passe actuel</span>
+            <input type="password" formControlName="currentPassword" placeholder="********" />
+          </label>
+
+          <label class="field">
+            <span>Nouveau mot de passe</span>
+            <input type="password" formControlName="newPassword" placeholder="Laisser vide pour ne pas changer" />
+          </label>
+
+          <div class="profile-actions">
+            <a routerLink="/events" class="cancel-link">Retour</a>
+            <button type="submit" class="submit-btn" [disabled]="saving()">
+              {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</section>

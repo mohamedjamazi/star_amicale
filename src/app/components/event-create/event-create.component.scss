@@ -1,0 +1,171 @@
+.edit-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(247, 249, 248, 0.98) 0%, rgba(239, 243, 241, 0.98) 100%),
+    radial-gradient(circle at top left, rgba(0, 132, 86, 0.08), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(0, 132, 86, 0.05), transparent 24%);
+}
+
+.edit-shell {
+  padding: 2rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f6f8f7 100%);
+  border: 1px solid rgba(0, 132, 86, 0.08);
+  box-shadow: 0 1rem 2.5rem rgba(31, 45, 61, 0.08);
+}
+
+.edit-shell .text-primary {
+  color: #008456 !important;
+}
+
+.edit-shell h1 {
+  color: #1f2d3d;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.edit-shell p {
+  color: #6c757d;
+}
+
+.form-label {
+  margin-bottom: 0.55rem;
+  font-weight: 700;
+  color: #23313f;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.95rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(31, 45, 61, 0.12);
+  background-color: #ffffff;
+  color: #23313f;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+textarea.form-control {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form-control::placeholder {
+  color: #98a2ad;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(31, 45, 61, 0.12);
+  box-shadow: none;
+}
+
+.form-control:hover,
+.form-select:hover {
+  border-color: rgba(0, 132, 86, 0.22);
+}
+
+.payment-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.payment-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(31, 45, 61, 0.12);
+  background: #ffffff;
+  color: #23313f;
+  font-weight: 600;
+}
+
+.payment-option input {
+  accent-color: #008456;
+}
+
+.invalid-feedback {
+  margin-top: 0.45rem;
+  color: #e36069;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.required-star {
+  color: #e36069;
+}
+
+.btn {
+  border-radius: 0.9rem;
+  font-weight: 700;
+  padding: 0.75rem 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-secondary {
+  color: #5f6b76;
+  border-color: rgba(95, 107, 118, 0.25);
+  background-color: #ffffff;
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active {
+  color: #1f2d3d;
+  background-color: #f3f6f4;
+  border-color: rgba(95, 107, 118, 0.35);
+  box-shadow: 0 0.5rem 1rem rgba(95, 107, 118, 0.12);
+}
+
+.btn-light {
+  color: #5f6b76;
+  background-color: #f5f7f6;
+  border-color: #e5ebe8;
+}
+
+.btn-light:hover,
+.btn-light:focus,
+.btn-light:active {
+  color: #23313f;
+  background-color: #eaf0ed;
+  border-color: #dbe4df;
+  box-shadow: 0 0.5rem 1rem rgba(95, 107, 118, 0.12);
+}
+
+.btn-primary {
+  background-color: #008456;
+  border-color: #008456;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: #006f48;
+  border-color: #006f48;
+  box-shadow: 0 0.5rem 1rem rgba(0, 132, 86, 0.2);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  box-shadow: none;
+}
+
+.alert {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 1.5rem rgba(31, 45, 61, 0.08);
+}
+
+@media (max-width: 767.98px) {
+  .edit-shell {
+    padding: 1.35rem;
+    border-radius: 1.35rem;
+  }
+
+  .edit-shell h1 {
+    font-size: 1.6rem;
+  }
+}

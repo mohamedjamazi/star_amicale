@@ -1,0 +1,156 @@
+﻿<section class="edit-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9 col-xl-8">
+        <div class="edit-shell shadow-lg">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <span class="text-uppercase small fw-semibold text-primary">Création</span>
+              <h1 class="h2 fw-bold mb-1">Ajouter un événement</h1>
+              <p class="text-secondary mb-0">Renseigne les informations de l'événement puis enregistre-le.</p>
+            </div>
+            <a routerLink="/events" class="btn btn-outline-secondary">Retour à la liste</a>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="submit()" class="row g-4">
+            <div class="col-12">
+              <label class="form-label">Nom <span class="required-star">*</span></label>
+              <input type="text" class="form-control form-control-lg" formControlName="name" [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched" />
+              @if (form.controls.name.invalid && form.controls.name.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Catégorie <span class="required-star">*</span></label>
+              <input type="text" class="form-control" formControlName="category" placeholder="Voyage, hébergement..." [class.is-invalid]="form.controls.category.invalid && form.controls.category.touched" />
+              @if (form.controls.category.invalid && form.controls.category.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Description <span class="required-star">*</span></label>
+              <textarea rows="5" class="form-control" formControlName="description" [class.is-invalid]="form.controls.description.invalid && form.controls.description.touched"></textarea>
+              @if (form.controls.description.invalid && form.controls.description.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Prix <span class="required-star">*</span></label>
+              <input type="number" min="0" step="0.01" class="form-control" formControlName="price" [class.is-invalid]="form.controls.price.invalid && form.controls.price.touched" />
+              @if (form.controls.price.errors?.['required'] && form.controls.price.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              } @else if (form.controls.price.errors?.['min'] && form.controls.price.touched) {
+                <div class="invalid-feedback d-block">La valeur doit être au minimum 0.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Mode de paiement <span class="required-star">*</span></label>
+              <div class="payment-options" [class.is-invalid]="form.errors?.['paymentMethodRequired'] && (form.touched || form.dirty)">
+                <label class="payment-option">
+                  <input type="checkbox" formControlName="allowCashPayment" />
+                  <span>Comptant</span>
+                </label>
+                <label class="payment-option">
+                  <input type="checkbox" formControlName="allowInstallmentPayment" />
+                  <span>Échéance</span>
+                </label>
+              </div>
+              @if (form.errors?.['paymentMethodRequired'] && (form.touched || form.dirty)) {
+                <div class="invalid-feedback d-block">Sélectionne au moins une méthode de paiement.</div>
+              }
+            </div>
+
+            @if (form.controls.allowInstallmentPayment.value) {
+              <div class="col-md-6">
+                <label class="form-label">Nombre de mois <span class="required-star">*</span></label>
+                <input type="number" min="1" class="form-control" formControlName="installmentMonths" placeholder="Exemple : 3" [class.is-invalid]="form.controls.installmentMonths.invalid && form.controls.installmentMonths.touched" />
+                @if (form.controls.installmentMonths.errors?.['required'] && form.controls.installmentMonths.touched) {
+                  <div class="invalid-feedback d-block">Indique sur combien de mois le paiement sera étalé.</div>
+                  } @else if (form.controls.installmentMonths.errors?.['min'] && form.controls.installmentMonths.touched) {
+                    <div class="invalid-feedback d-block">Le nombre de mois doit être au minimum 1.</div>
+                  }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Montant de chaque échéance <span class="required-star">*</span></label>
+                <input type="number" min="0.01" step="0.01" class="form-control" formControlName="installmentAmount" placeholder="Exemple : 150" [class.is-invalid]="form.controls.installmentAmount.invalid && form.controls.installmentAmount.touched" />
+                @if (form.controls.installmentAmount.errors?.['required'] && form.controls.installmentAmount.touched) {
+                  <div class="invalid-feedback d-block">Indique le montant de chaque échéance.</div>
+                } @else if (form.controls.installmentAmount.errors?.['min'] && form.controls.installmentAmount.touched) {
+                  <div class="invalid-feedback d-block">Le montant de chaque échéance doit être supérieur à 0.</div>
+                }
+              </div>
+            }
+
+            <div class="col-md-6">
+              <label class="form-label">Nombre total de places <span class="required-star">*</span></label>
+              <input type="number" min="1" class="form-control" formControlName="totalPlaces" [class.is-invalid]="form.controls.totalPlaces.invalid && form.controls.totalPlaces.touched" />
+              @if (form.controls.totalPlaces.errors?.['required'] && form.controls.totalPlaces.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              } @else if (form.controls.totalPlaces.errors?.['min'] && form.controls.totalPlaces.touched) {
+                <div class="invalid-feedback d-block">La valeur doit être au minimum 1.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de début <span class="required-star">*</span></label>
+              <input type="date" class="form-control" formControlName="startDate" [class.is-invalid]="form.controls.startDate.invalid && form.controls.startDate.touched" />
+              @if (form.controls.startDate.invalid && form.controls.startDate.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de fin <span class="required-star">*</span></label>
+              <input type="date" class="form-control" formControlName="endDate" [class.is-invalid]="form.controls.endDate.invalid && form.controls.endDate.touched" />
+              @if (form.controls.endDate.invalid && form.controls.endDate.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de début d'inscription <span class="required-star">*</span></label>
+              <input type="date" class="form-control" formControlName="registrationStartDate" [class.is-invalid]="form.controls.registrationStartDate.invalid && form.controls.registrationStartDate.touched" />
+              @if (form.controls.registrationStartDate.invalid && form.controls.registrationStartDate.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de fin d'inscription <span class="required-star">*</span></label>
+              <input type="date" class="form-control" formControlName="registrationEndDate" [class.is-invalid]="form.controls.registrationEndDate.invalid && form.controls.registrationEndDate.touched" />
+              @if (form.controls.registrationEndDate.invalid && form.controls.registrationEndDate.touched) {
+                <div class="invalid-feedback d-block">Ce champ est obligatoire.</div>
+              }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Photos optionnelles</label>
+              <input type="file" class="form-control" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple (change)="onImagesSelected($event)" />
+              @if (selectedImages().length) {
+                <div class="mt-2 small text-secondary">
+                  {{ selectedImages().length }} photo(s) sélectionnée(s) :
+                  {{ getSelectedImageNames() }}
+                </div>
+              }
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-3 pt-2">
+              <a routerLink="/events" class="btn btn-light">Annuler</a>
+              <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Ajouter' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

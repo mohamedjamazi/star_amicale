@@ -1,0 +1,307 @@
+﻿<section class="event-details-page">
+  <div class="details-shell">
+    <a routerLink="/events" class="back-link">
+      <span class="material-icons" aria-hidden="true">arrow_back</span>
+      <span>Retour aux événements</span>
+    </a>
+
+    @if (loading()) {
+      <div class="state-card">Chargement de la fiche événement...</div>
+    } @else if (errorMessage()) {
+      <div class="state-card error">{{ errorMessage() }}</div>
+    } @else if (event(); as currentEvent) {
+      <header class="details-hero">
+        <div class="details-title">
+          <span class="eyebrow">{{ currentEvent.category || 'Événement amicale' }}</span>
+          <h1>{{ currentEvent.name }}</h1>
+          <p>{{ currentEvent.description }}</p>
+
+          <div class="hero-inline-points">
+            <span>
+              <span class="material-icons" aria-hidden="true">group</span>
+              {{ currentEvent.availablePlaces }} places libres
+            </span>
+          </div>
+        </div>
+
+        <div class="details-rating">
+          <small class="rating-label">Réservation</small>
+          <strong>{{ currentEvent.price > 0 ? currentEvent.price + ' DT' : 'Gratuit' }}</strong>
+          <span>{{ currentEvent.availablePlaces }} places disponibles</span>
+        </div>
+      </header>
+
+      <div class="details-meta">
+        <article>
+          <span class="material-icons" aria-hidden="true">event</span>
+          <div>
+            <small>Début</small>
+            <strong>{{ formatLongDate(currentEvent.startDate) }}</strong>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">schedule</span>
+          <div>
+            <small>Fin</small>
+            <strong>{{ formatLongDate(currentEvent.endDate) }}</strong>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">how_to_reg</span>
+          <div>
+            <small>Début inscription</small>
+            <strong>{{ formatLongDate(currentEvent.registrationStartDate) }}</strong>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">event_available</span>
+          <div>
+            <small>Fin inscription</small>
+            <strong>{{ formatLongDate(currentEvent.registrationEndDate) }}</strong>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">task_alt</span>
+          <div>
+            <small>Statut</small>
+            <strong>{{ getRegistrationStatusLabel(currentEvent) }}</strong>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">payments</span>
+          <div>
+            <small>Paiement</small>
+            <strong>{{ getPaymentModeLabel(currentEvent) }}</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="details-tabs">
+        <button type="button" [class.active]="activeTab() === 'photos'" (click)="setTab('photos')">Photos</button>
+        <button type="button" [class.active]="activeTab() === 'presentation'" (click)="setTab('presentation')">Présentation</button>
+        <button type="button" [class.active]="activeTab() === 'infos'" (click)="setTab('infos')">Informations</button>
+        <button type="button" [class.active]="activeTab() === 'services'" (click)="setTab('services')">Avantages</button>
+      </div>
+
+      <div class="details-grid">
+        <section class="details-main">
+          @if (activeTab() === 'photos') {
+            <div class="gallery-panel">
+              <div class="gallery-stage">
+                <img [src]="currentImage()" [alt]="currentEvent.name" />
+
+                @if (eventImages().length > 1) {
+                  <button type="button" class="gallery-nav prev" (click)="showPreviousImage()">
+                    <span class="material-icons" aria-hidden="true">west</span>
+                  </button>
+                  <button type="button" class="gallery-nav next" (click)="showNextImage()">
+                    <span class="material-icons" aria-hidden="true">east</span>
+                  </button>
+                }
+              </div>
+
+              @if (eventImages().length > 1) {
+                <div class="gallery-thumbs">
+                  @for (image of eventImages(); track image; let index = $index) {
+                    <button
+                      type="button"
+                      class="thumb-btn"
+                      [class.active]="currentImageIndex() === index"
+                      (click)="selectImage(index)"
+                    >
+                      <img [src]="image" [alt]="currentEvent.name + ' photo ' + (index + 1)" />
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (activeTab() === 'presentation') {
+            <div class="content-panel">
+              <h2>Présentation de l'événement</h2>
+              <p>{{ currentEvent.description }}</p>
+              <div class="info-cards">
+                <article>
+                  <strong>Cadre</strong>
+                  <span>Moment de rencontre, partage et participation pour les adhérents STAR.</span>
+                </article>
+                <article>
+                  <strong>Organisation</strong>
+                  <span>Un format plus clair pour consulter les détails, les photos et les disponibilités.</span>
+                </article>
+              </div>
+            </div>
+          }
+
+          @if (activeTab() === 'infos') {
+            <div class="content-panel">
+              <h2>Informations utiles</h2>
+              <div class="facts-grid">
+                <article>
+                  <span class="label">Début</span>
+                  <strong>{{ formatLongDate(currentEvent.startDate) }}</strong>
+                </article>
+                <article>
+                  <span class="label">Fin</span>
+                  <strong>{{ formatLongDate(currentEvent.endDate) }}</strong>
+                </article>
+                <article>
+                  <span class="label">Début inscription</span>
+                  <strong>{{ formatLongDate(currentEvent.registrationStartDate) }}</strong>
+                </article>
+                <article>
+                  <span class="label">Fin inscription</span>
+                  <strong>{{ formatLongDate(currentEvent.registrationEndDate) }}</strong>
+                </article>
+                <article>
+                  <span class="label">Tarif</span>
+                  <strong>{{ currentEvent.price > 0 ? currentEvent.price + ' DT' : 'Gratuit' }}</strong>
+                </article>
+                <article>
+                  <span class="label">Paiement</span>
+                  <strong>{{ getPaymentModeLabel(currentEvent) }}</strong>
+                </article>
+                <article>
+                  <span class="label">Places</span>
+                  <strong>{{ currentEvent.availablePlaces }} restantes</strong>
+                </article>
+                @if (currentEvent.createdByEmail) {
+                  <article class="contact-card">
+                    <span class="label">Contact organisateur</span>
+                    <a class="contact-link" [href]="'mailto:' + currentEvent.createdByEmail">
+                      {{ currentEvent.createdByEmail }}
+                    </a>
+                  </article>
+                }
+              </div>
+            </div>
+          }
+
+          @if (activeTab() === 'services') {
+            <div class="content-panel">
+              <h2>Ce que cette fiche permet</h2>
+              <div class="badges-grid">
+                @for (badge of serviceBadges(); track badge) {
+                  <span>{{ badge }}</span>
+                }
+              </div>
+            </div>
+          }
+        </section>
+
+        <aside class="details-side">
+          <div class="quote-card">
+            <span class="quote-label">Aperçu rapide</span>
+            <p>Consulte la fiche complète, les visuels et les disponibilités avant de confirmer ton inscription.</p>
+          </div>
+
+          <div class="services-card">
+            <h3>Principaux points</h3>
+            <div class="service-tags">
+              @for (badge of serviceBadges(); track badge) {
+                <span>{{ badge }}</span>
+              }
+            </div>
+          </div>
+
+          @if (currentEvent.createdByEmail) {
+            <div class="services-card contact-side-card">
+              <h3>Contacter l'organisateur</h3>
+              <p class="contact-description">
+                Pour plus d'informations sur cet événement, contacte directement le créateur.
+              </p>
+              <a class="contact-link" [href]="'mailto:' + currentEvent.createdByEmail">
+                {{ currentEvent.createdByEmail }}
+              </a>
+            </div>
+          }
+
+          <div class="booking-card">
+            <div class="booking-top">
+              <span class="price">{{ currentEvent.price > 0 ? currentEvent.price + ' DT' : 'Gratuit' }}</span>
+              <small>{{ currentEvent.availablePlaces }} places encore disponibles</small>
+              <small>Mode de paiement : {{ getPaymentModeLabel(currentEvent) }}</small>
+            </div>
+
+            <button
+              type="button"
+              class="booking-btn"
+              [disabled]="currentEvent.availablePlaces <= 0 || registering() || !isRegistrationOpen(currentEvent) || hasActiveRegistration(currentEvent.id)"
+              (click)="register()"
+            >
+              {{ getRegistrationButtonLabel(currentEvent) }}
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      @if (confirmingRegistration()) {
+        <div class="confirmation-modal-backdrop" (click)="closeRegistrationConfirmation()">
+          <div class="confirmation-modal" (click)="$event.stopPropagation()">
+            <span class="confirmation-badge">Confirmation</span>
+            <h2>Confirmer ton inscription ?</h2>
+            <p>
+              Choisis d'abord le mode de paiement pour <strong>{{ currentEvent.name }}</strong>.
+            </p>
+
+            <div class="payment-event-summary">
+              <div class="payment-summary-item">
+                <span>Tarif</span>
+                <strong>{{ currentEvent.price > 0 ? currentEvent.price + ' DT' : 'Gratuit' }}</strong>
+              </div>
+              <div class="payment-summary-item">
+                <span>Places libres</span>
+                <strong>{{ currentEvent.availablePlaces }}</strong>
+              </div>
+              <div class="payment-summary-item">
+                <span>Période</span>
+                <strong>{{ formatLongDate(currentEvent.startDate) }}</strong>
+              </div>
+            </div>
+
+            <div class="payment-choice-block">
+              <span class="payment-choice-label">Choisis le mode de paiement</span>
+              <div class="payment-choice-options">
+                @if (supportsCashPayment(currentEvent)) {
+                  <button
+                    type="button"
+                    class="payment-choice-btn"
+                    [class.active]="selectedPaymentMethod() === 'COMPTANT'"
+                    (click)="choosePaymentMethod('COMPTANT')"
+                  >
+                    <span class="payment-choice-title">Comptant</span>
+                    <span class="payment-choice-text">{{ getCashPaymentLabel(currentEvent) }}</span>
+                  </button>
+                }
+                @if (supportsInstallmentPayment(currentEvent)) {
+                  <button
+                    type="button"
+                    class="payment-choice-btn"
+                    [class.active]="selectedPaymentMethod() === 'ECHEANCE'"
+                    (click)="choosePaymentMethod('ECHEANCE')"
+                  >
+                    <span class="payment-choice-title">Échéance</span>
+                    <span class="payment-choice-text">{{ getInstallmentPaymentLabel(currentEvent) }}</span>
+                  </button>
+                }
+              </div>
+              @if (paymentSelectionError()) {
+                <div class="payment-choice-error">{{ paymentSelectionError() }}</div>
+              }
+            </div>
+
+            <div class="confirmation-actions">
+              <button type="button" class="secondary-btn" [disabled]="registering()" (click)="closeRegistrationConfirmation()">
+                Non
+              </button>
+              <button type="button" class="primary-btn" [disabled]="registering()" (click)="confirmRegistration()">
+                {{ registering() ? 'Confirmation...' : 'Oui, confirmer' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

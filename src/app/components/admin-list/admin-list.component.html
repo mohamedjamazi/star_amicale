@@ -1,0 +1,175 @@
+﻿<section class="admins-page">
+  <div class="container py-5">
+    <div class="hero-card shadow-lg border-0 mb-5">
+      <div class="row g-0 align-items-center">
+        <div class="col-lg-7">
+          <div class="p-4 p-md-5">
+            <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2">Administration</span>
+            <h1 class="display-5 fw-bold mb-3">Gérer les admins</h1>
+            <p class="hero-copy mb-4">
+              Pilote les comptes admin et super admin depuis une interface claire, rapide et élégante.
+            </p>
+            <div class="d-flex flex-wrap gap-3 hero-stats">
+              <div class="stat-chip">
+                <span class="stat-value">{{ admins().length }}</span>
+                <span class="stat-label">admins</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value">{{ superAdminCount() }}</span>
+                <span class="stat-label">super admins</span>
+              </div>
+            </div>
+            <div class="mt-4">
+              <button type="button" class="btn btn-primary hero-action" (click)="createAdmin()">
+                <span class="material-icons" aria-hidden="true">add</span>
+                <span>Ajouter un admin</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-visual h-100"></div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger shadow-sm">
+        {{ errorMessage() }}
+      </div>
+    } @else if (!admins().length) {
+      <div class="empty-state text-center shadow-sm">
+        <h2 class="h4 mb-2">Aucun admin disponible</h2>
+        <p class="text-secondary mb-0">Ajoute un premier compte admin pour commencer la gestion.</p>
+        <button type="button" class="btn btn-primary mt-4 add-action-btn" (click)="createAdmin()">
+          <span class="material-icons" aria-hidden="true">add</span>
+          <span>Ajouter un admin</span>
+        </button>
+      </div>
+    } @else {
+      <div class="search-toolbar mb-4">
+        <div class="search-bar">
+          <span class="material-icons search-icon" aria-hidden="true">search</span>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Rechercher par matricule, email ou rôle..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      @if (!filteredAdmins().length) {
+        <div class="empty-state text-center shadow-sm">
+          <h2 class="h4 mb-2">Aucun résultat</h2>
+          <p class="text-secondary mb-0">Aucun admin ne correspond à ta recherche.</p>
+        </div>
+      } @else {
+        <div class="admins-table-card shadow-sm">
+          <div class="table-responsive">
+            <table class="table admins-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Matricule</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                  <th>Sécurité</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (admin of paginatedAdmins(); track admin.id) {
+                  <tr>
+                    <td>
+                      <span class="admin-id">#{{ admin.id }}</span>
+                    </td>
+                    <td>
+                      <strong class="admin-matricule">{{ admin.matricule }}</strong>
+                    </td>
+                    <td>
+                      <span class="admin-email">{{ admin.email }}</span>
+                    </td>
+                    <td>
+                      <span class="role-pill" [class.superadmin]="admin.role === 'SUPERADMIN'">
+                        {{ formatRole(admin.role) }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="security-inline">
+                        <span class="security-dot"></span>
+                        <span>Compte privilégié</span>
+                      </div>
+                    </td>
+                    <td class="actions-col">
+                      <div class="table-actions">
+                        <button type="button" class="btn btn-outline-primary" (click)="editAdmin(admin.id)">
+                          Modifier
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-danger"
+                          [disabled]="deletingId() === admin.id || isCurrentUser(admin.id)"
+                          (click)="requestDelete(admin.id)"
+                        >
+                          {{ deletingId() === admin.id ? 'Suppression...' : isCurrentUser(admin.id) ? 'Compte courant' : 'Supprimer' }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pagination-wrap mt-4">
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === 1" (click)="previousPage()">
+              Précédent
+            </button>
+
+            <div class="page-list">
+              @for (page of pageNumbers(); track page) {
+                <button
+                  type="button"
+                  class="btn pagination-number"
+                  [class.active]="currentPage() === page"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+              }
+            </div>
+
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+              Suivant
+            </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
+
+@if (deleteModalOpen()) {
+  <div class="delete-modal-backdrop" (click)="cancelDelete()">
+    <div class="delete-modal-card" (click)="$event.stopPropagation()">
+      <span class="delete-modal-badge">Confirmation</span>
+      <h2>Supprimer cet admin ?</h2>
+      <p class="mb-0">Cette action est définitive. Voulez-vous vraiment continuer ?</p>
+
+      <div class="delete-modal-actions">
+        <button type="button" class="btn btn-light" (click)="cancelDelete()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+}

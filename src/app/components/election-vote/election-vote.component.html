@@ -1,0 +1,145 @@
+<section class="election-vote-page">
+  <div class="vote-hero">
+    <div>
+      <span class="eyebrow">Espace élection</span>
+      <h1>Choisir pour qui voter</h1>
+      <p>Sélectionne simplement un candidat dans chaque élection ouverte, puis valide ton vote.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state-card">Chargement des élections...</div>
+  } @else if (errorMessage()) {
+    <div class="state-card error">{{ errorMessage() }}</div>
+  } @else if (!elections().length) {
+    <div class="state-card">
+      <h2>Aucune élection disponible</h2>
+      <p>Aucune élection n'est publiée pour le moment.</p>
+    </div>
+  } @else {
+    <div class="summary-row">
+      <article class="summary-card">
+        <strong>{{ elections().length }}</strong>
+        <span>élections visibles</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ eligibleElections().length }}</strong>
+        <span>élections où tu peux participer</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ finishedElections().length }}</strong>
+        <span>résultats disponibles</span>
+      </article>
+    </div>
+
+    <div class="election-grid">
+      @for (election of elections(); track election.id) {
+        <article class="election-card" [class.disabled]="!election.eligible">
+          <div class="card-head">
+            <div>
+              <span class="status-pill" [class.open]="election.canVote" [class.done]="election.hasVoted">
+                {{
+                  election.hasVoted
+                    ? 'Vote enregistré'
+                    : election.canVote
+                      ? 'Vote ouvert'
+                      : election.eligible
+                        ? 'En attente / fermé'
+                        : 'Réservé aux adhérents'
+                }}
+              </span>
+              <h2>{{ election.title }}</h2>
+              <p>{{ election.description || 'Choisis un candidat puis valide ton vote.' }}</p>
+            </div>
+            <strong>{{ election.voteCount }} vote(s)</strong>
+          </div>
+
+          <div class="vote-period">
+            <span>Vote du {{ formatDate(election.startDate) }} au {{ formatDate(election.endDate) }}</span>
+          </div>
+
+          @if (isElectionFinished(election)) {
+            <div class="members-box results-box">
+              <div class="result-banner">
+                <div>
+                  <span class="members-label">Résultat final</span>
+                  <h3>{{ resultLabel(election) }}</h3>
+                </div>
+                <span class="result-total">{{ election.voteCount }} vote(s)</span>
+              </div>
+
+              <div class="candidate-grid result-grid">
+                @for (member of sortedMembers(election); track member.id) {
+                  <div
+                    class="candidate-option result-option"
+                    [class.winner]="isWinningMember(election, member.id)"
+                  >
+                    <div class="result-rank">#{{ $index + 1 }}</div>
+                    <div class="result-copy">
+                      <span>{{ member.matricule }}</span>
+                      <small>
+                        {{
+                          isWinningMember(election, member.id)
+                            ? 'Meilleur score'
+                            : 'Classement final'
+                        }}
+                      </small>
+                    </div>
+                    <strong>{{ member.voteCount }} vote(s)</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="members-box vote-box">
+              <div class="vote-box-head">
+                <div>
+                  <span class="members-label">Pour qui veux-tu voter ?</span>
+                  <p>Choisis un seul candidat puis valide ton vote.</p>
+                </div>
+                @if (election.canVote) {
+                  <span class="vote-availability">Vote ouvert</span>
+                }
+              </div>
+              <div class="candidate-grid">
+                @for (member of election.members; track member.id) {
+                  <label class="candidate-option vote-option" [class.selected]="selectedCandidateIds()[election.id] === member.id">
+                    <input
+                      type="radio"
+                      [name]="'candidate-' + election.id"
+                      [checked]="selectedCandidateIds()[election.id] === member.id"
+                      [disabled]="!election.canVote || votingId() === election.id"
+                      (change)="selectCandidate(election.id, member.id)"
+                    />
+                    <span class="vote-option-mark"></span>
+                    <div class="vote-option-copy">
+                      <span>{{ member.matricule }}</span>
+                      <small>Candidat</small>
+                    </div>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="vote-btn"
+              [disabled]="!election.canVote || votingId() === election.id"
+              (click)="vote(election)"
+            >
+              {{
+                votingId() === election.id
+                  ? 'Vote...'
+                  : election.hasVoted
+                    ? 'Déjà voté'
+                    : election.canVote
+                      ? 'Valider mon vote'
+                      : 'Vote indisponible'
+              }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

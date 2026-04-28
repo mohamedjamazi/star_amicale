@@ -1,0 +1,168 @@
+﻿<section class="survey-vote-page">
+  <div class="vote-hero">
+    <div>
+      <span class="eyebrow">Espace sondage</span>
+      <h1>Choisir une seule réponse</h1>
+      <p>Chaque sondage peut maintenant proposer plusieurs destinations ou options, par exemple France, Italie ou Maroc. L'adhérent choisit une seule réponse.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state-card">Chargement des sondages...</div>
+  } @else if (errorMessage()) {
+    <div class="state-card error">{{ errorMessage() }}</div>
+  } @else if (!surveys().length) {
+    <div class="state-card">
+      <h2>Aucun sondage disponible</h2>
+      <p>Aucun sondage n'est publié pour le moment.</p>
+    </div>
+  } @else {
+    <div class="summary-row">
+      <article class="summary-card">
+        <strong>{{ surveys().length }}</strong>
+        <span>sondages visibles</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ eligibleSurveys().length }}</strong>
+        <span>sondages accessibles</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ openSurveys().length }}</strong>
+        <span>votes ouverts</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ finishedSurveys().length }}</strong>
+        <span>résultats disponibles</span>
+      </article>
+    </div>
+
+    <div class="survey-grid">
+      @for (survey of surveys(); track survey.id) {
+        <article class="survey-card" [class.disabled]="!survey.eligible">
+          <div class="card-head">
+            <div>
+              <span
+                class="status-pill"
+                [class.open]="survey.canVote && !survey.hasVoted"
+                [class.done]="survey.hasVoted && !survey.canVote"
+                [class.modifiable]="survey.hasVoted && survey.canVote"
+              >
+                {{
+                  survey.hasVoted
+                    ? (survey.canVote ? 'Vote modifiable' : 'Vote enregistré')
+                    : survey.canVote
+                      ? 'Vote ouvert'
+                      : survey.eligible
+                        ? 'En attente / fermé'
+                        : 'Réservé aux adhérents'
+                }}
+              </span>
+              <h2>{{ survey.title }}</h2>
+              <p>Choisis une option et valide ton vote.</p>
+            </div>
+            <strong>{{ survey.totalVoteCount }} vote(s)</strong>
+          </div>
+
+          <div class="question-box">
+            <span class="question-label">Question</span>
+            <p>{{ survey.question }}</p>
+          </div>
+
+          <div class="vote-period">
+            <span>Vote du {{ formatDate(survey.startDate) }} au {{ formatDate(survey.endDate) }}</span>
+          </div>
+
+          @if (isSurveyFinished(survey)) {
+            <div class="results-box final-results-box">
+              <div class="final-results-head">
+                <div>
+                  <span class="question-label current-choice-label">Résultat final</span>
+                  <strong>{{ resultLabel(survey) }}</strong>
+                </div>
+                <span class="update-badge">Clôture</span>
+              </div>
+
+              @for (option of sortedOptions(survey); track option.label) {
+                <div
+                  class="candidate-option final-option"
+                  [class.selected]="isWinningOption(survey, option.label)"
+                >
+                  <div class="w-100">
+                    <div class="result-row">
+                      <div class="result-copy">
+                        <span>{{ option.label }}</span>
+                        <strong>{{ option.voteCount }} vote(s)</strong>
+                      </div>
+                      <span class="result-percent">{{ voteShare(option.voteCount, survey.totalVoteCount) }}%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-bar yes" [style.width.%]="voteShare(option.voteCount, survey.totalVoteCount)"></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            @if (survey.hasVoted && survey.canVote) {
+              <div class="vote-update-banner">
+                <div>
+                  <span class="question-label current-choice-label">Votre choix actuel</span>
+                  <strong>{{ survey.selectedOption || 'Aucun choix enregistré' }}</strong>
+                </div>
+                <span class="update-badge">Modification possible</span>
+              </div>
+            }
+
+            <div class="results-box">
+              @for (option of (survey.options || []); track option.label) {
+                <label
+                  class="candidate-option"
+                  [class.selected]="selectedOptions()[survey.id] === option.label"
+                  [class.modifiable]="survey.hasVoted && survey.canVote"
+                >
+                  <input
+                    type="radio"
+                    [name]="'survey-option-' + survey.id"
+                    [checked]="selectedOptions()[survey.id] === option.label"
+                    [disabled]="!survey.canVote || votingId() === survey.id"
+                    (change)="selectOption(survey.id, option.label)"
+                  />
+                  <div class="w-100">
+                    <div class="result-row">
+                      <div class="result-copy">
+                        <span>{{ option.label }}</span>
+                        <strong>{{ option.voteCount }} vote(s)</strong>
+                      </div>
+                      <span class="result-percent">{{ voteShare(option.voteCount, survey.totalVoteCount) }}%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-bar yes" [style.width.%]="voteShare(option.voteCount, survey.totalVoteCount)"></div>
+                    </div>
+                  </div>
+                </label>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="vote-btn yes"
+              [class.update]="survey.hasVoted && survey.canVote"
+              [disabled]="!survey.canVote || !selectedOptions()[survey.id] || votingId() === survey.id"
+              (click)="vote(survey)"
+            >
+              {{
+                votingId() === survey.id
+                  ? 'Vote...'
+                  : survey.hasVoted && survey.canVote
+                    ? 'Changer mon vote'
+                    : survey.hasVoted
+                      ? ('Choix : ' + (survey.selectedOption || 'déjà enregistré'))
+                      : 'Valider mon choix'
+              }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,174 @@
+﻿<section class="users-page">
+  <div class="container py-5">
+    <div class="hero-card shadow-lg border-0 mb-5">
+      <div class="row g-0 align-items-center">
+        <div class="col-lg-7">
+          <div class="p-4 p-md-5">
+            <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2">Utilisateurs</span>
+            <h1 class="display-5 fw-bold mb-3">Gérer les utilisateurs</h1>
+            <p class="hero-copy mb-4">
+              Garde une vue nette sur les membres de l'amicale et les adhérents, avec les permissions de gestion visibles.
+            </p>
+            <div class="d-flex flex-wrap gap-3 hero-stats">
+              <div class="stat-chip">
+                <span class="stat-value">{{ users().length }}</span>
+                <span class="stat-label">utilisateurs</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value">{{ membreCount() }}</span>
+                <span class="stat-label">membres de l'amicale</span>
+              </div>
+            </div>
+            <div class="mt-4">
+              <button type="button" class="btn btn-primary hero-action" (click)="createUser()">
+                <span class="material-icons" aria-hidden="true">add</span>
+                <span>Ajouter un utilisateur</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-visual h-100"></div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger shadow-sm">{{ errorMessage() }}</div>
+    } @else if (!users().length) {
+      <div class="empty-state text-center shadow-sm">
+        <h2 class="h4 mb-2">Aucun utilisateur disponible</h2>
+        <p class="text-secondary mb-0">Ajoute un membre de l'amicale ou un adhérent pour commencer.</p>
+        <button type="button" class="btn btn-primary mt-4 add-action-btn" (click)="createUser()">
+          <span class="material-icons" aria-hidden="true">add</span>
+          <span>Ajouter un utilisateur</span>
+        </button>
+      </div>
+    } @else {
+      <div class="search-toolbar mb-4">
+        <div class="search-bar">
+          <span class="material-icons search-icon" aria-hidden="true">search</span>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Rechercher par matricule, email ou rôle..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      @if (!filteredUsers().length) {
+        <div class="empty-state text-center shadow-sm">
+          <h2 class="h4 mb-2">Aucun résultat</h2>
+          <p class="text-secondary mb-0">Aucun utilisateur ne correspond à ta recherche.</p>
+        </div>
+      } @else {
+        <div class="users-table-card shadow-sm">
+          <div class="table-responsive">
+            <table class="table users-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Matricule</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                  <th>Permissions</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of paginatedUsers(); track user.id) {
+                  <tr>
+                    <td>
+                      <span class="user-id">#{{ user.id }}</span>
+                    </td>
+                    <td>
+                      <strong class="user-matricule">{{ user.matricule }}</strong>
+                    </td>
+                    <td>
+                      <span class="user-email">{{ user.email }}</span>
+                    </td>
+                    <td>
+                      <span class="role-pill" [class.member]="user.role === 'MEMBRE_AMICALE'">
+                        {{ formatRole(user.role) }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (user.role === 'MEMBRE_AMICALE') {
+                        <div class="permission-tags">
+                          @if (user.userPermissions.length) {
+                            @for (permission of user.userPermissions; track permission) {
+                              <span class="permission-tag">{{ formatPermission(permission) }}</span>
+                            }
+                          } @else {
+                            <span class="empty-permission">Aucune permission</span>
+                          }
+                        </div>
+                      } @else {
+                        <span class="empty-permission">Aucune permission</span>
+                      }
+                    </td>
+                    <td class="actions-col">
+                      <div class="table-actions">
+                        <button type="button" class="btn btn-outline-primary" (click)="editUser(user.id)">
+                          Modifier
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-danger"
+                          [disabled]="deletingId() === user.id || isCurrentUser(user.id)"
+                          (click)="requestDelete(user.id)"
+                        >
+                          {{ deletingId() === user.id ? 'Suppression...' : isCurrentUser(user.id) ? 'Compte courant' : 'Supprimer' }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pagination-wrap mt-4">
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === 1" (click)="previousPage()">
+              Précédent
+            </button>
+            <div class="page-list">
+              @for (page of pageNumbers(); track page) {
+                <button type="button" class="btn pagination-number" [class.active]="currentPage() === page" (click)="goToPage(page)">
+                  {{ page }}
+                </button>
+              }
+            </div>
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+              Suivant
+            </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
+
+@if (deleteModalOpen()) {
+  <div class="delete-modal-backdrop" (click)="cancelDelete()">
+    <div class="delete-modal-card" (click)="$event.stopPropagation()">
+      <span class="delete-modal-badge">Confirmation</span>
+      <h2>Supprimer cet utilisateur ?</h2>
+      <p class="mb-0">Cette action est définitive. Voulez-vous vraiment continuer ?</p>
+      <div class="delete-modal-actions">
+        <button type="button" class="btn btn-light" (click)="cancelDelete()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+}

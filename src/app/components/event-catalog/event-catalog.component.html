@@ -1,0 +1,266 @@
+﻿<section class="events-page">
+  <div class="container py-5">
+    <div class="hero-card shadow-lg border-0 mb-5">
+      <div class="row g-0 align-items-center">
+        <div class="col-lg-7">
+          <div class="p-4 p-md-5">
+            <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2">Star Amicale</span>
+            <h1 class="display-5 fw-bold mb-3">Catalogue événements</h1>
+            <div class="d-flex flex-wrap gap-3 hero-stats">
+              <div class="stat-chip">
+                <span class="material-icons stat-icon" aria-hidden="true">event</span>
+                <span class="stat-value">{{ events().length }}</span>
+                <span class="stat-label">événements</span>
+              </div>
+              <div class="hero-registration-panel">
+                <span class="badge rounded-pill text-bg-light">Inscriptions</span>
+                <div class="hero-registration-top">
+                  <span class="material-icons hero-registration-icon" aria-hidden="true">schedule</span>
+                  <div class="hero-registration-copy">
+                    <strong>{{ getHeroRegistrationTitle() }}</strong>
+                    <span>{{ getHeroRegistrationSubtitle() }}</span>
+                  </div>
+                </div>
+                <div class="hero-registration-bar">
+                  <div class="hero-registration-fill" [style.width.%]="registrationProgressRatio()"></div>
+                </div>
+                <div class="hero-registration-foot">
+                  <strong>{{ openRegistrationCount() }}/{{ events().length || 0 }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="hero-visual h-100"></div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger shadow-sm">
+        {{ errorMessage() }}
+      </div>
+    } @else if (!events().length) {
+      <div class="empty-state text-center shadow-sm">
+        <h2 class="h4 mb-2">Aucun événement disponible</h2>
+        <p class="text-secondary mb-0">Aucun événement n'est disponible pour le moment.</p>
+      </div>
+    } @else {
+      <div class="search-toolbar mb-4">
+        <div class="search-bar">
+          <span class="material-icons search-icon" aria-hidden="true">search</span>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Rechercher un événement..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      @if (!filteredEvents().length) {
+        <div class="empty-state text-center shadow-sm">
+          <h2 class="h4 mb-2">Aucun résultat</h2>
+          <p class="text-secondary mb-0">Aucun événement ne correspond à ta recherche.</p>
+        </div>
+      } @else {
+        <div class="row g-4">
+          @for (event of paginatedEvents(); track event.id) {
+            <div class="col-12 col-xl-6">
+              <article class="card event-card h-100 border-0 shadow-sm">
+                <div class="image-wrapper">
+                  <img
+                    [src]="getCurrentImageUrl(event)"
+                    [alt]="event.name"
+                    class="card-img-top event-image"
+                  />
+                  <div class="image-overlay"></div>
+                  @if (hasMultipleImages(event)) {
+                    <button type="button" class="carousel-nav carousel-nav-prev" (click)="showPreviousImage(event)">
+                      &lt;
+                    </button>
+                    <button type="button" class="carousel-nav carousel-nav-next" (click)="showNextImage(event)">
+                      &gt;
+                    </button>
+                    <div class="carousel-dots">
+                      @for (image of getEventImages(event); track image; let index = $index) {
+                        <button
+                          type="button"
+                          class="carousel-dot"
+                          [class.active]="getCurrentImageIndex(event) === index"
+                          [attr.aria-label]="'Afficher image ' + (index + 1)"
+                          (click)="selectImage(event.id, index)"
+                        ></button>
+                      }
+                    </div>
+                    <span class="image-count-badge">
+                      {{ getCurrentImageIndex(event) + 1 }} / {{ getEventImages(event).length }}
+                    </span>
+                  }
+                  <span class="category-badge">{{ event.category || 'Événement amicale' }}</span>
+                  <span class="price-badge">{{ formatPrice(event.price) }}</span>
+                </div>
+
+                <div class="card-body d-flex flex-column p-4">
+                  <div class="event-card-header mb-3">
+                    <div class="title-block">
+                      <h2 class="h4 fw-bold mb-2">{{ event.name }}</h2>
+                      <p class="text-secondary mb-0 description">
+                        {{ event.description }}
+                      </p>
+                    </div>
+                    <span class="availability-pill" [class.low]="event.availablePlaces <= 5">
+                      {{ getAvailabilityLabel(event) }}
+                    </span>
+                  </div>
+
+                  <div class="event-inline-meta mb-4">
+                    <div class="meta-inline-item">
+                      <span class="material-icons" aria-hidden="true">calendar_today</span>
+                      <span>{{ formatDateRange(event.startDate, event.endDate) }}</span>
+                    </div>
+                    <div class="meta-inline-item">
+                      <span class="material-icons" aria-hidden="true">group</span>
+                      <span>{{ event.availablePlaces }} places libres</span>
+                    </div>
+                    <div class="meta-inline-item">
+                      <span class="material-icons" aria-hidden="true">payments</span>
+                      <span>{{ supportsInstallmentPayment(event) ? getInstallmentPaymentLabel(event) : 'Comptant' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="event-footer mt-auto">
+                    <div class="event-dates">
+                      <div>
+                        <span class="meta-label">Début inscription</span>
+                        <strong>{{ formatDate(event.registrationStartDate) }}</strong>
+                      </div>
+                      <div>
+                        <span class="meta-label">Fin inscription</span>
+                        <strong>{{ formatDate(event.registrationEndDate) }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="event-actions">
+                      <button type="button" class="btn btn-light action-btn catalog-view-btn" (click)="viewEvent(event.id)">
+                        <span>Consulter</span>
+                        <span class="material-icons" aria-hidden="true">arrow_forward</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-primary action-btn catalog-register-btn"
+                        [disabled]="event.availablePlaces <= 0 || isRegistered(event.id) || registeringId() === event.id || !isRegistrationOpen(event)"
+                        (click)="requestRegistration(event.id)"
+                      >
+                        <span class="material-icons action-icon" aria-hidden="true">
+                          {{ isRegistered(event.id) ? 'done' : 'how_to_reg' }}
+                        </span>
+                        {{ getRegistrationButtonLabel(event) }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pagination-wrap mt-4">
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === 1" (click)="previousPage()">
+              Précédent
+            </button>
+
+            <div class="page-list">
+              @for (page of pageNumbers(); track page) {
+                <button
+                  type="button"
+                  class="btn pagination-number"
+                  [class.active]="currentPage() === page"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+              }
+            </div>
+
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+              Suivant
+            </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
+
+@if (registerModalOpen() && eventToRegister(); as selectedEvent) {
+  <div class="delete-modal-backdrop" (click)="cancelRegistration()">
+    <div class="delete-modal-card" (click)="$event.stopPropagation()">
+      <span class="delete-modal-badge">Confirmation</span>
+      <h2>Confirmer l'inscription ?</h2>
+      <p class="mb-0">
+        Veux-tu vraiment t'inscrire a <strong>{{ selectedEvent.name }}</strong> ?
+      </p>
+
+      <div class="payment-event-summary">
+        <div class="payment-summary-item">
+          <span>Tarif</span>
+          <strong>{{ formatPrice(selectedEvent.price) }}</strong>
+        </div>
+        <div class="payment-summary-item">
+          <span>Places libres</span>
+          <strong>{{ selectedEvent.availablePlaces }}</strong>
+        </div>
+        <div class="payment-summary-item">
+          <span>Période</span>
+          <strong>{{ formatDateRange(selectedEvent.startDate, selectedEvent.endDate) }}</strong>
+        </div>
+      </div>
+
+      <div class="payment-choice-block">
+        <span class="payment-choice-label">Choisis le mode de paiement</span>
+        <div class="payment-choice-options">
+          @if (supportsCashPayment(selectedEvent)) {
+            <button
+              type="button"
+              class="payment-choice-btn"
+              [class.active]="selectedPaymentMethod() === 'COMPTANT'"
+              (click)="choosePaymentMethod('COMPTANT')"
+            >
+              <span class="payment-choice-title">Comptant</span>
+              <span class="payment-choice-text">{{ getCashPaymentLabel(selectedEvent) }}</span>
+            </button>
+          }
+          @if (supportsInstallmentPayment(selectedEvent)) {
+            <button
+              type="button"
+              class="payment-choice-btn"
+              [class.active]="selectedPaymentMethod() === 'ECHEANCE'"
+              (click)="choosePaymentMethod('ECHEANCE')"
+            >
+              <span class="payment-choice-title">Échéance</span>
+              <span class="payment-choice-text">{{ getInstallmentPaymentLabel(selectedEvent) }}</span>
+            </button>
+          }
+        </div>
+        @if (paymentSelectionError()) {
+          <div class="payment-choice-error">{{ paymentSelectionError() }}</div>
+        }
+      </div>
+
+      <div class="delete-modal-actions">
+        <button type="button" class="btn btn-light" (click)="cancelRegistration()">Non</button>
+        <button type="button" class="btn btn-primary catalog-register-btn" (click)="confirmRegistration()">Oui</button>
+      </div>
+    </div>
+  </div>
+}

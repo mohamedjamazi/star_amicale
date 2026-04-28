@@ -1,0 +1,199 @@
+<section class="elections-page">
+  <div class="container py-5">
+    <div class="hero-card shadow-lg border-0 mb-5">
+      <div class="row g-0 hero-row">
+        <div class="col-lg-7 d-flex">
+          <div class="p-4 p-md-5 hero-copy-shell">
+            <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2">Votes</span>
+            <h1 class="display-5 fw-bold mb-3">Gestion des élections</h1>
+            <p class="hero-copy mb-4">Organise les élections et choisis les candidats pour lesquels les adhérents voteront.</p>
+            <div class="d-flex flex-wrap gap-3 hero-stats">
+              <div class="stat-chip">
+                <span class="stat-value">{{ elections().length }}</span>
+                <span class="stat-label">élections</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-value">{{ activeElections() }}</span>
+                <span class="stat-label">actives</span>
+              </div>
+            </div>
+            <div class="hero-actions mt-4">
+              <button type="button" class="btn btn-primary hero-action" (click)="createElection()">
+                <span class="material-icons action-icon" aria-hidden="true">add</span>
+                Ajouter une élection
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5 d-flex">
+          <div class="hero-results">
+            <div class="results-orb results-orb-a"></div>
+            <div class="results-orb results-orb-b"></div>
+
+            @if (latestFinishedElectionResult(); as result) {
+              <div class="result-shell">
+                <div class="result-topline">
+                  <span class="result-kicker">Dernier résultat</span>
+                  <span class="result-total">{{ result.election.voteCount }} voix</span>
+                </div>
+
+                <div class="result-heading">
+                  <h2>{{ result.election.title }}</h2>
+                  <p class="result-meta">Clôturée le {{ formatDate(result.election.endDate) }}</p>
+                </div>
+
+                @if (result.winner; as winner) {
+                  <div class="winner-card">
+                    <div class="winner-icon">
+                      <span class="material-icons" aria-hidden="true">emoji_events</span>
+                    </div>
+                    <div class="winner-copy">
+                      <span class="winner-label">Gagnant</span>
+                      <strong>{{ winner.matricule }}</strong>
+                      <small>{{ winner.email }}</small>
+                    </div>
+                    <div class="winner-points">
+                      <span>Score</span>
+                      <strong>{{ winner.voteCount }}</strong>
+                    </div>
+                  </div>
+                }
+
+                <div class="result-ranking">
+                  @for (candidate of result.candidates.slice(0, 3); track candidate.id) {
+                    <div class="ranking-row" [class.top-rank]="candidate.rank === 1">
+                      <div class="ranking-main">
+                        <span class="ranking-badge">#{{ candidate.rank }}</span>
+                        <div>
+                          <strong>{{ candidate.matricule }}</strong>
+                          <small>{{ candidate.email }}</small>
+                        </div>
+                      </div>
+                      <div class="ranking-side">
+                        <span class="ranking-score">{{ candidate.voteCount }} voix</span>
+                        <div class="ranking-bar">
+                          <span [style.width.%]="result.election.voteCount ? (candidate.voteCount / result.election.voteCount) * 100 : 0"></span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="result-shell result-shell-empty">
+                <span class="result-kicker">Résultats</span>
+                <h2>Aucune élection terminée</h2>
+                <p>Quand une élection sera clôturée, son gagnant et son classement apparaîtront ici.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="d-flex justify-content-center py-5">
+        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement...</span></div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="alert alert-danger shadow-sm">{{ errorMessage() }}</div>
+    } @else if (!elections().length) {
+      <div class="empty-state text-center shadow-sm">
+        <h2 class="h4 mb-2">Aucune élection disponible</h2>
+        <p class="text-secondary mb-0">Ajoute une première élection pour lancer les votes.</p>
+        <button type="button" class="btn btn-primary mt-4 hero-action" (click)="createElection()">
+          <span class="material-icons action-icon" aria-hidden="true">add</span>
+          Ajouter une élection
+        </button>
+      </div>
+    } @else {
+      <div class="search-toolbar mb-4">
+        <div class="search-bar">
+          <span class="material-icons search-icon" aria-hidden="true">search</span>
+          <input type="text" class="form-control search-input" placeholder="Rechercher une élection..." [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
+        </div>
+      </div>
+
+      @if (!filteredElections().length) {
+        <div class="empty-state text-center shadow-sm">
+          <h2 class="h4 mb-2">Aucun résultat</h2>
+          <p class="text-secondary mb-0">Aucune élection ne correspond à ta recherche.</p>
+        </div>
+      } @else {
+        <div class="row g-4">
+          @for (election of paginatedElections(); track election.id) {
+            <div class="col-12 col-md-6 col-xl-4">
+              <article class="card election-card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column p-4">
+                  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div>
+                      <span class="election-id">Élection #{{ election.id }}</span>
+                      <h2 class="h5 fw-bold mb-0 mt-2">{{ election.title }}</h2>
+                    </div>
+                    <span class="status-pill" [class.inactive]="!election.active">{{ election.active ? 'Active' : 'Inactive' }}</span>
+                  </div>
+
+                  <p class="text-secondary mb-4 description">{{ election.description || 'Aucune description pour cette élection.' }}</p>
+
+                  <div class="election-meta mb-4">
+                    <div>
+                      <span class="meta-label">Début</span>
+                      <strong>{{ formatDate(election.startDate) }}</strong>
+                    </div>
+                    <div>
+                      <span class="meta-label">Fin</span>
+                      <strong>{{ formatDate(election.endDate) }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="members-box mb-4">
+                    <span class="meta-label d-block mb-2">Candidats</span>
+                    <div class="member-tags">
+                      @for (member of election.members; track member.id) {
+                        <span class="member-tag">{{ member.matricule }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2 mt-auto">
+                    <button type="button" class="btn btn-outline-primary w-100" (click)="editElection(election.id)">Modifier</button>
+                    <button type="button" class="btn btn-danger w-100" [disabled]="deletingId() === election.id" (click)="requestDelete(election.id)">
+                      {{ deletingId() === election.id ? 'Suppression...' : 'Supprimer' }}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pagination-wrap mt-4">
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === 1" (click)="previousPage()">Précédent</button>
+            <div class="page-list">
+              @for (page of pageNumbers(); track page) {
+                <button type="button" class="btn pagination-number" [class.active]="currentPage() === page" (click)="goToPage(page)">{{ page }}</button>
+              }
+            </div>
+            <button type="button" class="btn btn-light pagination-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">Suivant</button>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
+
+@if (deleteModalOpen()) {
+  <div class="delete-modal-backdrop" (click)="cancelDelete()">
+    <div class="delete-modal-card" (click)="$event.stopPropagation()">
+      <span class="delete-modal-badge">Confirmation</span>
+      <h2>Supprimer cette élection ?</h2>
+      <p class="mb-0">Cette action est définitive. Voulez-vous vraiment continuer ?</p>
+      <div class="delete-modal-actions">
+        <button type="button" class="btn btn-light" (click)="cancelDelete()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,61 @@
+﻿<section class="admin-form-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9 col-xl-8">
+        <div class="form-shell shadow-lg">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <span class="text-uppercase small fw-semibold text-primary">Création</span>
+              <h1 class="h2 fw-bold mb-1">Ajouter un admin</h1>
+              <p class="text-secondary mb-0">Crée un compte admin ou super admin avec un formulaire simple et propre.</p>
+            </div>
+            <a routerLink="/admins" class="btn btn-outline-secondary">Retour à la liste</a>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="submit()" class="row g-4">
+            <div class="col-md-6">
+              <label class="form-label">Matricule</label>
+              <input type="text" class="form-control form-control-lg" formControlName="matricule" placeholder="ADM001" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Rôle</label>
+              <select class="form-select" formControlName="role">
+                <option value="ADMIN">Admin</option>
+                <option value="SUPERADMIN">Super admin</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" formControlName="email" placeholder="admin@star.com" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Mot de passe</label>
+              <input type="password" class="form-control" formControlName="password" placeholder="Minimum 6 caractères" />
+            </div>
+
+            <div class="col-12">
+              <div class="notice-card">
+                <strong>Conseil</strong>
+                <span>Utilise un matricule unique et un email valide pour éviter les conflits côté backend.</span>
+              </div>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-3 pt-2">
+              <a routerLink="/admins" class="btn btn-light">Annuler</a>
+              <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Ajouter' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

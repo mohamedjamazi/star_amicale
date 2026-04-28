@@ -1,0 +1,241 @@
+﻿<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <aside class="sidebar">
+    <div class="sidebar-panel">
+      <div class="sidebar-topbar">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <a routerLink="/event-catalog" class="sidebar-brand">
+        <div class="brand-mark">
+          <img src="/star.png" alt="STAR" class="brand-logo" />
+        </div>
+        <div class="brand-copy">
+          <strong>Star Amicale</strong>
+          <small>Menu principal</small>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+      <section class="sidebar-group" [class.open]="isSectionOpen('events')">
+        <button type="button" class="sidebar-group-toggle" (click)="toggleSection('events')">
+          <span class="group-title-wrap">
+            <span class="link-icon material-icons" aria-hidden="true">event</span>
+            <span class="group-title">Événements</span>
+          </span>
+          <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+        </button>
+
+        @if (isSectionOpen('events') && !sidebarCollapsed()) {
+          <div class="sidebar-group-links">
+            @if (canManageEvents()) {
+              <a routerLink="/events" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+                <span class="link-icon material-icons" aria-hidden="true">event_note</span>
+                <span>Gestion des événements</span>
+              </a>
+            }
+
+            <a routerLink="/event-catalog" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+              <span class="link-icon material-icons" aria-hidden="true">explore</span>
+              <span>Catalogue événements</span>
+            </a>
+          </div>
+        }
+      </section>
+
+      <section class="sidebar-group" [class.open]="isSectionOpen('surveys')">
+        <button type="button" class="sidebar-group-toggle" (click)="toggleSection('surveys')">
+          <span class="group-title-wrap">
+            <span class="link-icon material-icons" aria-hidden="true">question_answer</span>
+            <span class="group-title">Sondages</span>
+          </span>
+          <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+        </button>
+
+        @if (isSectionOpen('surveys') && !sidebarCollapsed()) {
+          <div class="sidebar-group-links">
+            @if (canManageSurveys()) {
+              <a routerLink="/surveys" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+                <span class="link-icon material-icons" aria-hidden="true">ballot</span>
+                <span>Gestion des sondages</span>
+              </a>
+            }
+
+            <a routerLink="/surveys/vote" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+              <span class="link-icon material-icons" aria-hidden="true">how_to_reg</span>
+              <span>Voter aux sondages</span>
+            </a>
+          </div>
+        }
+      </section>
+
+      @if (canManageAdmins() || canManageUsers()) {
+        <section class="sidebar-group" [class.open]="isSectionOpen('users')">
+          <button type="button" class="sidebar-group-toggle" (click)="toggleSection('users')">
+            <span class="group-title-wrap">
+              <span class="link-icon material-icons" aria-hidden="true">group</span>
+              <span class="group-title">Utilisateurs</span>
+            </span>
+            <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+          </button>
+
+          @if (isSectionOpen('users') && !sidebarCollapsed()) {
+            <div class="sidebar-group-links">
+              @if (canManageAdmins()) {
+                <a routerLink="/admins" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+                  <span class="link-icon material-icons" aria-hidden="true">security</span>
+                  <span>Gérer les admins</span>
+                </a>
+              }
+
+              @if (canManageUsers()) {
+                <a routerLink="/users" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+                  <span class="link-icon material-icons" aria-hidden="true">group_add</span>
+                  <span>Gérer les utilisateurs</span>
+                </a>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <section class="sidebar-group" [class.open]="isSectionOpen('registrations')">
+        <button type="button" class="sidebar-group-toggle" (click)="toggleSection('registrations')">
+          <span class="group-title-wrap">
+            <span class="link-icon material-icons" aria-hidden="true">assignment</span>
+            <span class="group-title">Inscriptions</span>
+          </span>
+          <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+        </button>
+
+        @if (isSectionOpen('registrations') && !sidebarCollapsed()) {
+          <div class="sidebar-group-links">
+            <a
+              routerLink="/my-registrations"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="sidebar-link"
+            >
+              <span class="link-icon material-icons" aria-hidden="true">assignment_turned_in</span>
+              <span>Mes inscriptions</span>
+            </a>
+
+            @if (canManageRegistrations()) {
+              <a
+                routerLink="/registrations"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="sidebar-link"
+              >
+                <span class="link-icon material-icons" aria-hidden="true">fact_check</span>
+                <span>Gestion des inscriptions</span>
+              </a>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="sidebar-group" [class.open]="isSectionOpen('elections')">
+        <button type="button" class="sidebar-group-toggle" (click)="toggleSection('elections')">
+          <span class="group-title-wrap">
+            <span class="link-icon material-icons" aria-hidden="true">how_to_vote</span>
+            <span class="group-title">Élections</span>
+          </span>
+          <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+        </button>
+
+        @if (isSectionOpen('elections') && !sidebarCollapsed()) {
+          <div class="sidebar-group-links">
+            @if (canManageElections()) {
+              <a
+                routerLink="/elections"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="sidebar-link"
+              >
+                <span class="link-icon material-icons" aria-hidden="true">how_to_vote</span>
+                <span>Gérer les élections</span>
+              </a>
+            }
+
+            <a
+              routerLink="/elections/vote"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="sidebar-link"
+            >
+              <span class="link-icon material-icons" aria-hidden="true">how_to_reg</span>
+              <span>Voter aux élections</span>
+            </a>
+          </div>
+        }
+      </section>
+
+      <section class="sidebar-group" [class.open]="isSectionOpen('account')">
+        <button type="button" class="sidebar-group-toggle" (click)="toggleSection('account')">
+          <span class="group-title-wrap">
+            <span class="link-icon material-icons" aria-hidden="true">person</span>
+            <span class="group-title">Compte</span>
+          </span>
+          <span class="group-chevron material-icons" aria-hidden="true">expand_more</span>
+        </button>
+
+        @if (isSectionOpen('account') && !sidebarCollapsed()) {
+          <div class="sidebar-group-links">
+            <a
+              routerLink="/profile"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="sidebar-link"
+            >
+              <span class="link-icon material-icons" aria-hidden="true">manage_accounts</span>
+              <span>Gestion du profil</span>
+            </a>
+          </div>
+        }
+      </section>
+
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-content">
+    <header class="dashboard-header">
+      <button type="button" class="menu-toggle" (click)="toggleSidebar()" aria-label="Ouvrir le menu">
+        <span class="material-icons" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="header-tools">
+        <div class="profile-menu">
+          <button type="button" class="profile-chip" (click)="toggleProfileMenu()">
+            <span class="profile-role-badge">
+              <span class="profile-role-icon-wrap">
+                <span class="material-icons profile-role-icon" aria-hidden="true">{{ roleIcon() }}</span>
+              </span>
+              <span>{{ roleLabel() }}</span>
+            </span>
+            <span class="profile-account-badge">
+              <span class="profile-avatar material-icons" aria-hidden="true">person</span>
+              <span class="profile-chip-name">{{ connectedMatricule() || 'MAT001' }}</span>
+            </span>
+          </button>
+
+          @if (profileMenuOpen()) {
+            <div class="profile-dropdown">
+              <a routerLink="/my-registrations" class="profile-action" (click)="profileMenuOpen.set(false)">
+                Consulter mes inscriptions
+              </a>
+              <a routerLink="/profile" class="profile-action" (click)="profileMenuOpen.set(false)">Gestion du profil</a>
+              <button type="button" class="profile-action logout" (click)="logout()">Déconnexion</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-body">
+      <router-outlet />
+    </section>
+  </main>
+</div>

@@ -1,0 +1,82 @@
+﻿<section class="auth-page">
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <div class="auth-visual-top">
+        <a routerLink="/auth" class="auth-brand">
+          <span class="auth-logo">
+            <img src="/star.png" alt="STAR" />
+          </span>
+          <span>
+            <strong>Star Amicale</strong>
+            <small>Connexion à votre espace</small>
+          </span>
+        </a>
+
+        <div class="auth-copy">
+          <span class="auth-kicker">Mon espace</span>
+          <h1>Connecte-toi pour accéder à ton espace de gestion et aux services internes.</h1>
+          <p>Une interface plus claire pour suivre les événements, les inscriptions et les modules de l'amicale en toute simplicité.</p>
+        </div>
+      </div>
+
+      <div class="auth-highlights">
+        <article>
+          <span class="material-icons" aria-hidden="true">verified_user</span>
+          <div>
+            <strong>Accès sécurisé</strong>
+            <p>Ton espace reste protégé avec une authentification simple et rapide.</p>
+          </div>
+        </article>
+        <article>
+          <span class="material-icons" aria-hidden="true">event_available</span>
+          <div>
+            <strong>Gestion centralisée</strong>
+            <p>Consulte les événements, inscriptions et services depuis un seul endroit.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <span class="auth-card-kicker">Authentification</span>
+        <h2>Bienvenue</h2>
+        <p>Renseigne tes informations pour continuer.</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="auth-error">
+          <span class="material-icons" aria-hidden="true">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+        <label class="field">
+          <span>Matricule</span>
+          <div class="field-control">
+            <span class="material-icons" aria-hidden="true">badge</span>
+            <input type="text" formControlName="matricule" placeholder="MAT001" />
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Mot de passe</span>
+          <div class="field-control">
+            <span class="material-icons" aria-hidden="true">lock</span>
+            <input type="password" formControlName="password" placeholder="********" />
+          </div>
+        </label>
+
+        <button type="submit" class="submit-btn" [disabled]="submitting()">
+          {{ submitting() ? 'Connexion...' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <div class="auth-card-note">
+        <span class="material-icons" aria-hidden="true">shield</span>
+        <span>Connexion réservée aux membres et administrateurs autorisés.</span>
+      </div>
+    </div>
+  </div>
+</section>

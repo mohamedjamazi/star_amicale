@@ -1,0 +1,95 @@
+<section class="registrations-page">
+  <div class="registrations-hero">
+    <span class="eyebrow">Consulter mes inscriptions</span>
+    <h1>Retrouver mes réservations d'événements</h1>
+    <p>Cette page affiche uniquement tes propres inscriptions et te permet de télécharger ta confirmation en PDF.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="state-card">Chargement des inscriptions...</div>
+  } @else if (errorMessage()) {
+    <div class="state-card error">{{ errorMessage() }}</div>
+  } @else if (!registrations().length) {
+    <div class="state-card">
+      <h2>Aucune inscription</h2>
+      <p>Inscris-toi depuis la fiche d'un événement pour voir tes réservations ici.</p>
+    </div>
+  } @else {
+    <div class="summary-row">
+      <article class="summary-card">
+        <strong>{{ registrations().length }}</strong>
+        <span>inscriptions enregistrées</span>
+      </article>
+      <article class="summary-card">
+        <strong>{{ activeRegistrations().length }}</strong>
+        <span>inscriptions actives</span>
+      </article>
+    </div>
+
+    <div class="registrations-grid">
+      @for (registration of registrations(); track registration.id) {
+        <article class="registration-card">
+          <div class="card-header">
+            <div>
+              <span class="status-pill" [class.rejected]="registration.status === 'REJECTED'">
+                {{ getStatusLabel(registration) }}
+              </span>
+              <h2>{{ registration.eventName }}</h2>
+            </div>
+            <strong>{{ registration.price > 0 ? registration.price + ' DT' : 'Gratuit' }}</strong>
+          </div>
+
+          <div class="meta-grid">
+            <div>
+              <span>Début</span>
+              <strong>{{ formatDate(registration.startDate) }}</strong>
+            </div>
+            <div>
+              <span>Fin</span>
+              <strong>{{ formatDate(registration.endDate) }}</strong>
+            </div>
+            <div>
+              <span>Inscrit le</span>
+              <strong>{{ formatDateTime(registration.registeredAt) }}</strong>
+            </div>
+            <div>
+              <span>Paiement</span>
+              <strong>{{ getRegistrationPaymentLabel(registration) }}</strong>
+            </div>
+            @if (registration.eventCreatorEmail) {
+              <div>
+                <span>Contact organisateur</span>
+                <strong>
+                  <a
+                    class="organizer-email-link"
+                    [href]="getOrganizerMailtoLink(registration)"
+                    [attr.aria-label]="getOrganizerAriaLabel(registration)"
+                  >
+                    {{ registration.eventCreatorEmail }}
+                  </a>
+                </strong>
+              </div>
+            }
+          </div>
+
+          @if (registration.status === 'CONFIRMED') {
+            <div class="card-actions">
+              <button
+                type="button"
+                class="pdf-btn"
+                [disabled]="downloadingPdfId() === registration.id"
+                (click)="downloadRegistrationPdf(registration)"
+              >
+                {{
+                  downloadingPdfId() === registration.id
+                    ? 'Génération du PDF...'
+                    : 'Télécharger le PDF'
+                }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

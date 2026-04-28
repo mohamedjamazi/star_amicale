@@ -1,0 +1,255 @@
+:host {
+  display: block;
+}
+
+.registrations-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.registrations-hero,
+.summary-card,
+.registration-card,
+.state-card {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 18px 48px rgba(19, 52, 40, 0.08);
+}
+
+.registrations-hero,
+.summary-card,
+.registration-card,
+.state-card {
+  padding: 1.5rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  color: #0f5b44;
+  background: rgba(15, 91, 68, 0.08);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.registrations-hero h1,
+.registration-card h2,
+.state-card h2 {
+  margin: 0.85rem 0 0.65rem;
+  color: #163c2f;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.registrations-hero p,
+.state-card p,
+.meta-grid span {
+  color: #61776c;
+  line-height: 1.7;
+}
+
+.summary-row,
+.registrations-grid,
+.meta-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.summary-card strong {
+  display: block;
+  color: #174033;
+  font-size: 1.9rem;
+}
+
+.registration-card {
+  border: 1px solid rgba(18, 79, 62, 0.08);
+}
+
+.registration-card.cancelled {
+  opacity: 0.88;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(26, 118, 88, 0.12);
+  color: #16644d;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.status-pill.cancelled {
+  background: rgba(145, 53, 41, 0.12);
+  color: #913529;
+}
+
+.status-pill.pending {
+  background: rgba(173, 116, 20, 0.12);
+  color: #9a650f;
+}
+
+.status-pill.rejected {
+  background: rgba(92, 87, 178, 0.12);
+  color: #5147a8;
+}
+
+.meta-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.meta-grid strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: #1c4335;
+}
+
+.organizer-email-link {
+  display: inline-block;
+  color: #0f5b44;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(15, 91, 68, 0.22);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.organizer-email-link:hover,
+.organizer-email-link:focus-visible {
+  color: #0b4635;
+  border-color: currentColor;
+  outline: none;
+}
+
+.cancel-btn {
+  min-height: 48px;
+  padding: 0.85rem 1.1rem;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #b14d36 0%, #8f2f22 100%);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.pdf-btn {
+  min-height: 48px;
+  padding: 0.85rem 1.1rem;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #16644d 0%, #0f3d31 100%);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pdf-btn:disabled,
+.cancel-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cancellation-form {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 20px;
+  background: rgba(245, 248, 247, 0.95);
+  border: 1px solid rgba(18, 79, 62, 0.08);
+}
+
+.cancellation-form label {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: #1c4335;
+  font-weight: 700;
+}
+
+.cancellation-input {
+  width: 100%;
+  min-height: 104px;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(18, 79, 62, 0.14);
+  background: #ffffff;
+  color: #163c2f;
+  resize: vertical;
+}
+
+.cancellation-input:focus {
+  outline: none;
+  border-color: rgba(15, 91, 68, 0.35);
+  box-shadow: 0 0 0 0.2rem rgba(15, 91, 68, 0.08);
+}
+
+.cancellation-error {
+  margin-top: 0.55rem;
+  color: #8e2d1f;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.cancellation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.secondary-btn,
+.confirm-cancel-btn {
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.secondary-btn {
+  border: 1px solid rgba(18, 79, 62, 0.12);
+  background: #ffffff;
+  color: #1c4335;
+}
+
+.confirm-cancel-btn {
+  border: 0;
+  background: linear-gradient(135deg, #b14d36 0%, #8f2f22 100%);
+  color: #ffffff;
+}
+
+.state-card.error {
+  color: #8e2d1f;
+}
+
+@media (max-width: 1100px) {
+  .summary-row,
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-actions {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,79 @@
+﻿<section class="election-form-page">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-9 col-xl-8">
+        <div class="form-shell shadow-lg">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <span class="text-uppercase small fw-semibold text-primary">Création</span>
+              <h1 class="h2 fw-bold mb-1">Ajouter une élection</h1>
+              <p class="text-secondary mb-0">Configure l'élection et choisis les candidats pour lesquels les adhérents voteront.</p>
+            </div>
+            <a routerLink="/elections" class="btn btn-outline-secondary">Retour à la liste</a>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="submit()" class="row g-4">
+            <div class="col-12">
+              <label class="form-label">Titre</label>
+              <input type="text" class="form-control form-control-lg" formControlName="title" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea rows="4" class="form-control" formControlName="description"></textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de début</label>
+              <input type="date" class="form-control" formControlName="startDate" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de fin</label>
+              <input type="date" class="form-control" formControlName="endDate" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Statut</label>
+              <select class="form-select" formControlName="active">
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Candidats de l'élection</label>
+              @if (loadingMembers()) {
+                <div class="permissions-panel">Chargement des adhérents...</div>
+              } @else {
+                <div class="permissions-panel">
+                  @for (member of members(); track member.id) {
+                    <label class="permission-check">
+                      <input
+                        type="checkbox"
+                        [checked]="hasMember(member.id)"
+                        (change)="toggleMember(member.id, $any($event.target).checked)"
+                      />
+                      <span>{{ member.matricule }} - {{ member.email }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-3 pt-2">
+              <a routerLink="/elections" class="btn btn-light">Annuler</a>
+              <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Ajouter' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,110 @@
+.election-form-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(243, 248, 247, 0.98) 0%, rgba(232, 240, 239, 0.98) 100%),
+    radial-gradient(circle at top left, rgba(0, 122, 140, 0.1), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(33, 100, 72, 0.08), transparent 24%);
+}
+
+.form-shell {
+  padding: 2rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f7f6 100%);
+  border: 1px solid rgba(0, 122, 140, 0.1);
+  box-shadow: 0 1rem 2.5rem rgba(23, 44, 41, 0.1);
+}
+
+.form-shell .text-primary {
+  color: #0a6a78 !important;
+}
+
+.form-label {
+  margin-bottom: 0.55rem;
+  font-weight: 700;
+  color: #183336;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.95rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(23, 44, 41, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(0, 122, 140, 0.4);
+  box-shadow: 0 0 0 0.25rem rgba(0, 122, 140, 0.12);
+}
+
+.permissions-panel {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(23, 44, 41, 0.08);
+}
+
+.permission-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.95rem;
+  background: rgba(11, 115, 95, 0.08);
+  color: #0b735f;
+  font-weight: 600;
+}
+
+.permission-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0a6a78;
+}
+
+.btn {
+  border-radius: 0.9rem;
+  font-weight: 700;
+  padding: 0.75rem 1.1rem;
+}
+
+.btn-outline-secondary {
+  color: #5d7275;
+  border-color: rgba(93, 114, 117, 0.25);
+  background: #fff;
+}
+
+.btn-light {
+  color: #5d7275;
+  background: #f3f7f7;
+  border-color: #e1eaeb;
+}
+
+.btn-primary {
+  background: #0a6a78;
+  border-color: #0a6a78;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: #085965;
+  border-color: #085965;
+}
+
+.alert {
+  border: 0;
+  border-radius: 1rem;
+}
+
+.spinner-border.text-primary {
+  color: #0a6a78 !important;
+}
+
+@media (max-width: 767.98px) {
+  .form-shell {
+    padding: 1.35rem;
+    border-radius: 1.35rem;
+  }
+}
